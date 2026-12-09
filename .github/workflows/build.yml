@@ -1,0 +1,35 @@
+name: 내수율 계산기 exe 만들기
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "stable"
+      - name: 아이콘 넣기
+        run: |
+          go install github.com/tc-hib/go-winres@v0.3.3
+          ~/go/bin/go-winres simply --icon icon-512.png --product-name "내수율 계산기" --file-description "내수율 계산기"
+      - name: exe 빌드
+        env:
+          GOOS: windows
+          GOARCH: amd64
+          CGO_ENABLED: "0"
+        run: |
+          go mod tidy
+          go build -trimpath -ldflags "-s -w -H windowsgui" -o naesu-calc.exe .
+      - name: 다운로드용 릴리스 올리기
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: 내수율 계산기 v${{ github.run_number }}
+          files: naesu-calc.exe
