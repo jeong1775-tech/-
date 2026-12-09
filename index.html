@@ -35,13 +35,14 @@ button,input,select{font:inherit;letter-spacing:inherit}
 .head h1{font-size:22px;font-weight:800;margin:0;flex:1}
 .inst{height:40px;padding:0 16px;border-radius:20px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;cursor:pointer}
 .tabs{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:20px;padding:6px;gap:6px}
-.tab{height:56px;border:0;border-radius:15px;background:transparent;color:var(--mute);font-weight:700;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s,color .2s}
+.tab{height:56px;min-width:0;padding:0 8px;white-space:nowrap;overflow:hidden;border:0;border-radius:15px;background:transparent;color:var(--mute);font-weight:700;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s,color .2s}
 .tab .dot{width:10px;height:10px;border-radius:50%}
 .tab[data-m=A] .dot{background:var(--y)}.tab[data-m=B] .dot{background:var(--p)}
 .tab[aria-selected=true][data-m=A]{background:var(--y);color:var(--yd)}
 .tab[aria-selected=true][data-m=B]{background:var(--p);color:#fff}
 .tab[aria-selected=true] .dot{background:currentColor;opacity:.35}
-.tab small{display:block;font-weight:500;font-size:12px;opacity:.75}
+.tab small{display:block;font-weight:500;font-size:12px;opacity:.75;white-space:nowrap}
+@media(max-width:440px){.tab{font-size:15px;gap:6px}.tab small{display:none}.tab .dot{width:8px;height:8px;flex:none}}
 .tab span{text-align:left;line-height:1.25}
 </style>
 <div class="app">
@@ -60,13 +61,14 @@ button,input,select{font:inherit;letter-spacing:inherit}
 .field:focus-within{border-color:var(--ac)}
 .field .lab{font-size:14px;color:var(--mute);font-weight:600}
 .amt{display:flex;align-items:baseline;gap:6px;margin-top:6px}
-.amt input{flex:1;width:100%;border:0;background:transparent;color:var(--ink);font-size:30px;font-weight:800;padding:0;outline:0}
+.amt input{flex:1;width:100%;min-width:0;border:0;background:transparent;color:var(--ink);font-size:30px;font-weight:800;padding:0;outline:0}
 .amt input::placeholder{color:light-dark(#C2C6CC,#50545B);font-weight:400;font-size:22px}
 .amt em{font-style:normal;font-size:20px;font-weight:700;color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .chip{height:36px;padding:0 14px;border-radius:18px;border:0;background:var(--soft);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ac);color:var(--acink)}
-#ratePre{margin-top:10px;gap:5px}
+#ratePre{margin-top:10px;gap:5px;flex-wrap:nowrap}
+#ratePre .chip{flex:1 1 0;padding:0 4px;min-width:0}
 #ratePre .chip{height:28px;padding:0 10px;border-radius:14px;font-size:13px}
 #ratePre .chip[aria-pressed=true]{background:var(--cRate);color:#fff}
 .opt{margin-top:18px;border-radius:14px;background:var(--soft)}
@@ -88,17 +90,20 @@ button,input,select{font:inherit;letter-spacing:inherit}
 .optlab{font-size:14px;color:var(--mute);font-weight:600;margin-top:20px}
 .res{border-radius:24px;padding:22px;background:var(--lt);color:var(--ink);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;transition:background .25s,color .25s}
 .res .k{font-size:14px;font-weight:700;opacity:.7}
-.res .v{font-size:clamp(36px,9vw,48px);font-weight:800;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res .v{font-size:48px;font-weight:800;line-height:1.05;white-space:nowrap;overflow:hidden;min-width:0}
 .res.bad{background:var(--red);color:#fff}
 .res .ring{color:var(--cRate)}.res.rate .v{color:var(--cRate)}.res.bill .v{color:var(--cBill)}
 .res.bad .v,.res.bad .ring{color:#fff}
 .res .k{display:flex;align-items:center;gap:6px}
 .ring{grid-row:1/3;grid-column:2;width:84px;height:84px}
+@media(max-width:440px){.ring{width:56px;height:56px}.res{padding:18px}}
+@media(max-width:380px){.ring{display:none}.res{grid-template-columns:minmax(0,1fr)}.tab{font-size:13px;padding:0 4px}.tab .dot{display:none}}
 .ring circle{fill:none;stroke-width:10}
 .ring .bgc{stroke:currentColor;opacity:.15}.ring .fg{stroke:currentColor;stroke-linecap:round;transition:stroke-dashoffset .4s}
 .diff{background:var(--card);border-radius:24px;padding:18px 22px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;transition:background .25s}
 .diff .k{font-size:14px;font-weight:700;color:var(--mute)}
-.diff .v{font-size:clamp(26px,6vw,32px);font-weight:800;line-height:1.1;white-space:nowrap}
+.diff .v{font-size:32px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden}
+.diff>div:first-child{min-width:0;flex:1}
 .diff .sub2{flex-basis:100%;font-size:14px;color:var(--cRate);font-weight:700}
 .diff .sub2:empty{display:none}
 .note{font-size:14px;color:var(--mute);background:var(--soft);border-radius:14px;padding:10px 14px;margin:0 0 12px}
@@ -195,7 +200,9 @@ $('ratePre').innerHTML=[10,15,20,25,30].map(v=>`<button type="button" class="chi
 $('roundSeg').innerHTML=ROUNDS.map(([d,t])=>`<button type="button" class="chip" data-d="${d}">${d?t+' 미만 버림':'정리 안 함'}</button>`).join('');
 
 function ring(r){const c=213.6,v=Math.max(0,Math.min(1,r||0));$('ringFg').style.strokeDashoffset=c*(1-v)}
-function show(k,v,l1,l2,note,bad){$('res').classList.toggle('rate',mode==='A');$('res').classList.toggle('bill',mode==='B');$('rK').textContent=k;$('rV').textContent=v;$('l1').textContent=l1;$('l2').textContent=l2||'';$('note').textContent=note||'';$('res').classList.toggle('bad',!!bad)}
+function fit(el,max,min){if(!el)return;el.style.fontSize=max+'px';let z=max;while(el.scrollWidth>el.clientWidth+1&&z>min){z-=1;el.style.fontSize=z+'px'}}
+function fitAll(){fit($('rV'),48,18);const rz=parseFloat($('rV').style.fontSize)||48;fit($('l1'),Math.min(32,Math.round(rz*.7)),14);['aBill','aBuy','bBuy','bRate'].forEach(i=>{const e=$(i);if(e.offsetParent)fit(e,30,16)})}
+function show(k,v,l1,l2,note,bad){requestAnimationFrame(fitAll);$('res').classList.toggle('rate',mode==='A');$('res').classList.toggle('bill',mode==='B');$('rK').textContent=k;$('rV').textContent=v;$('l1').textContent=l1;$('l2').textContent=l2||'';$('note').textContent=note||'';$('res').classList.toggle('bad',!!bad)}
 
 function calc(){
   if(mode==='A'){
@@ -223,7 +230,7 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setM
 
 $('ratePre').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){$('bRate').value=c.dataset.v;calc();save()}});
 $('roundSeg').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){round=+c.dataset.d;calc();save()}});
-document.querySelector('main').addEventListener('input',()=>{calc();save()});
+document.querySelector('main').addEventListener('input',()=>{calc();save();fitAll()});
 document.querySelector('main').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.isComposing){e.preventDefault();$('add').click()}});
 
 $('clr').addEventListener('click',()=>{if(mode==='A'){$('aBill').value=$('aBuy').value='';$('aBill').focus()}else{$('bBuy').value='';$('bRate').value='';round=0;$('bBuy').focus()}calc();save()});
@@ -262,6 +269,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)
   if(s.mode==='B')mode='B'}catch(e){}}
 
 load();render();setMode(mode);
+const fitRO=new ResizeObserver(()=>fitAll());fitRO.observe(document.querySelector('main'));
 
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 let deferred=null;
