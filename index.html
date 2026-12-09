@@ -79,6 +79,9 @@ button,input,select{font:inherit;letter-spacing:inherit}
 .opt[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
 .opt .seg{padding:0 12px 6px;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .opt .chip{justify-content:center}
+.opt .chip.rchip{height:40px;border-radius:12px}
+.rchip span{display:grid;text-align:center}
+.rchip small{font-size:11px;font-weight:500;opacity:.7}
 .otip{font-size:12px;color:var(--mute);padding:0 14px 12px}
 .opt .chip{height:32px;padding:0 12px;font-size:13px;background:var(--card);color:var(--ink);display:inline-flex;align-items:center;gap:5px}
 .opt .chip[aria-pressed=true]{background:var(--p);color:#fff}
@@ -225,7 +228,7 @@ const $=id=>document.getElementById(id);
 const parse=v=>{const n=parseFloat(String(v).replace(/[^\d.\-]/g,''));return isFinite(n)?n:NaN};
 const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 const pct=n=>(n*100).toFixed(2)+'%';
-const ROUNDS={'0':{t:'선택 안 함',u:1,up:false},f3:{t:'천단위 절사',u:1000,up:false},f4:{t:'만단위 절사',u:10000,up:false},c3:{t:'천단위 올림',u:1000,up:true},c4:{t:'만단위 올림',u:10000,up:true}};
+const ROUNDS={'0':{t:'선택 안 함',u:1,up:false},f3:{t:'천단위 절사',u:10000,up:false},f4:{t:'만단위 절사',u:100000,up:false},c3:{t:'천단위 올림',u:10000,up:true},c4:{t:'만단위 올림',u:100000,up:true}};
 let mode='A',round='0',cur=null,hmode='A',undo=null;
 const lists={A:[],B:[]};
 const KEY='naesu-calc-v3';
@@ -256,7 +259,7 @@ vbox.addEventListener('keydown',e=>{const el=e.target;if(!el.classList.contains(
   if(e.key==='Backspace'&&!el.value&&ins.length>1){e.preventDefault();removeVendor(el.closest('.vrow'),true)}});
 
 $('ratePre').innerHTML=[10,15,20,25,30].map(v=>`<button type="button" class="chip" data-v="${v}">${v}%</button>`).join('');
-$('roundSeg').innerHTML=Object.entries(ROUNDS).filter(([k])=>k!=='0').map(([k,o])=>`<button type="button" class="chip" data-d="${k}">${o.t}</button>`).join('');
+$('roundSeg').innerHTML=Object.entries(ROUNDS).filter(([k])=>k!=='0').map(([k,o])=>`<button type="button" class="chip rchip" data-d="${k}">${o.t}</button>`).join('');
 
 function ring(r){const c=213.6,v=Math.max(0,Math.min(1,r||0));$('ringFg').style.strokeDashoffset=c*(1-v)}
 function fit(el,max,min){if(!el)return;el.style.fontSize=max+'px';let z=max;while(el.scrollWidth>el.clientWidth+1&&z>min){z-=1;el.style.fontSize=z+'px'}}
@@ -342,9 +345,9 @@ $('copy').addEventListener('click',()=>{const list=lists[hmode];if(!list.length)
 $('items').addEventListener('click',e=>{const b=e.target.closest('.cp1');if(!b)return;const x=lists[hmode][+b.dataset.i];if(x)copyText(tsv(block(x)),'이 건을 복사했어요')});
 
 /* 설정만 기억 (탭·절사단위). 입력값과 내역은 저장하지 않음 */
-function save(){try{localStorage.setItem(KEY,JSON.stringify({mode,round}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({mode}))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return;
-  if(typeof s.round==='string'&&ROUNDS[s.round])round=s.round;if(s.mode==='B')mode='B'}catch(e){}}
+  if(s.mode==='B')mode='B'}catch(e){}}
 
 load();resetVendors();render();setMode(mode);
 const fitRO=new ResizeObserver(()=>fitAll());fitRO.observe(document.querySelector('main'));
