@@ -77,7 +77,9 @@ button,input,select{font:inherit;letter-spacing:inherit}
 .opt summary b{margin-left:auto;color:var(--ink);font-weight:700}
 .opt summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
 .opt[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
-.opt .seg{padding:0 12px 12px;margin:0}
+.opt .seg{padding:0 12px 6px;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opt .chip{justify-content:center}
+.otip{font-size:12px;color:var(--mute);padding:0 14px 12px}
 .opt .chip{height:32px;padding:0 12px;font-size:13px;background:var(--card);color:var(--ink);display:inline-flex;align-items:center;gap:5px}
 .opt .chip[aria-pressed=true]{background:var(--p);color:#fff}
 .opt .chip[aria-pressed=true]::before{content:"";width:9px;height:5px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg) translateY(-1px)}
@@ -146,7 +148,7 @@ button,input,select{font:inherit;letter-spacing:inherit}
   <label class="field f-rate"><div class="lab">내수율</div><div class="amt"><input id="bRate" class="num" inputmode="decimal" placeholder="(입력)"><em>%</em></div></label>
   <div class="chips" id="ratePre" role="group" aria-label="내수율 빠른 선택"></div>
   <details class="opt" id="opt"><summary>절사단위 옵션<b id="optCur">정리 안 함</b></summary>
-  <div class="seg" id="roundSeg" role="group" aria-label="절사단위"></div></details>
+  <div class="seg" id="roundSeg" role="group" aria-label="절사단위"></div><div class="otip">선택한 버튼을 한 번 더 누르면 해제돼요</div></details>
  </div>
 </div>
 
@@ -223,8 +225,8 @@ const $=id=>document.getElementById(id);
 const parse=v=>{const n=parseFloat(String(v).replace(/[^\d.\-]/g,''));return isFinite(n)?n:NaN};
 const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 const pct=n=>(n*100).toFixed(2)+'%';
-const ROUNDS=[[0,'그대로'],[1,'10원'],[2,'100원'],[3,'1,000원'],[4,'만원']];
-let mode='A',round=0,cur=null,hmode='A',undo=null;
+const ROUNDS={'0':{t:'선택 안 함',u:1,up:false},f3:{t:'천단위 절사',u:1000,up:false},f4:{t:'만단위 절사',u:10000,up:false},c3:{t:'천단위 올림',u:1000,up:true},c4:{t:'만단위 올림',u:10000,up:true}};
+let mode='A',round='0',cur=null,hmode='A',undo=null;
 const lists={A:[],B:[]};
 const KEY='naesu-calc-v3';
 try{localStorage.removeItem('naesu-calc-v2');localStorage.removeItem('naesu-calc-v1')}catch(e){}
@@ -254,7 +256,7 @@ vbox.addEventListener('keydown',e=>{const el=e.target;if(!el.classList.contains(
   if(e.key==='Backspace'&&!el.value&&ins.length>1){e.preventDefault();removeVendor(el.closest('.vrow'),true)}});
 
 $('ratePre').innerHTML=[10,15,20,25,30].map(v=>`<button type="button" class="chip" data-v="${v}">${v}%</button>`).join('');
-$('roundSeg').innerHTML=ROUNDS.map(([d,t])=>`<button type="button" class="chip" data-d="${d}">${d?t+' 미만 버림':'정리 안 함'}</button>`).join('');
+$('roundSeg').innerHTML=Object.entries(ROUNDS).filter(([k])=>k!=='0').map(([k,o])=>`<button type="button" class="chip" data-d="${k}">${o.t}</button>`).join('');
 
 function ring(r){const c=213.6,v=Math.max(0,Math.min(1,r||0));$('ringFg').style.strokeDashoffset=c*(1-v)}
 function fit(el,max,min){if(!el)return;el.style.fontSize=max+'px';let z=max;while(el.scrollWidth>el.clientWidth+1&&z>min){z-=1;el.style.fontSize=z+'px'}}
@@ -275,13 +277,13 @@ function calc(){
   }else{
     const buy=parse($('bBuy').value),r=parse($('bRate').value)/100;
     document.querySelectorAll('#ratePre .chip').forEach(c=>c.setAttribute('aria-pressed',String(Math.abs(c.dataset.v/100-r)<1e-9)));
-    document.querySelectorAll('#roundSeg .chip').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.d===round)));
-    $('optCur').textContent=round?ROUNDS[round][1]+' 미만 버림':'정리 안 함';
+    document.querySelectorAll('#roundSeg .chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.d===round)));
+    $('optCur').textContent=ROUNDS[round].t;
     if(isNaN(buy)||isNaN(r)){cur=null;ring(0);return show('청구가','—','—')}
     if(r>=1){cur=null;ring(0);return show('청구가','계산 불가','—','','내수율은 100% 미만이어야 해요.',true)}
-    const raw=buy/(1-r),u=10**round,bill=round?Math.floor(raw/u+1e-9)*u:raw,d=bill-buy,real=bill>0?d/bill:0;
+    const raw=buy/(1-r),o=ROUNDS[round],bill=round==='0'?raw:(o.up?Math.ceil(raw/o.u-1e-9):Math.floor(raw/o.u+1e-9))*o.u,d=bill-buy,real=bill>0?d/bill:0;
     cur={m:'B',bill:Math.round(bill),buy,rate:r,round};ring(real);
-    const note=round&&Math.abs(real-r)>1e-6?`절사로 내수율이 ${pct(r)} → ${pct(real)}로 바뀌었어요. 절사 전 청구가 ${won(raw)}`:'';
+    const note=round!=='0'&&Math.abs(real-r)>1e-6?`${o.t}로 내수율이 ${pct(r)} → ${pct(real)}로 바뀌었어요. 정리 전 청구가 ${won(raw)}`:'';
     show('청구가',won(bill),won(d),bill>0?'실제 내수율 '+pct(real):'',note);
   }
 }
@@ -291,11 +293,11 @@ function setMode(m){mode=m;document.body.classList.toggle('mB',m==='B');
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setMode(t.dataset.m)));
 
 $('ratePre').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){$('bRate').value=c.dataset.v;calc();fitAll()}});
-$('roundSeg').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){round=+c.dataset.d;calc();save()}});
+$('roundSeg').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c&&ROUNDS[c.dataset.d]){round=round===c.dataset.d?'0':c.dataset.d;calc();save()}});
 document.querySelector('main').addEventListener('input',()=>{calc();fitAll()});
 document.querySelector('main').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.isComposing){e.preventDefault();$('add').click()}});
 
-$('clr').addEventListener('click',()=>{if(mode==='A'){$('aBill').value='';resetVendors();$('aBill').focus()}else{$('bBuy').value='';$('bRate').value='';round=0;$('bBuy').focus()}calc();save()});
+$('clr').addEventListener('click',()=>{if(mode==='A'){$('aBill').value='';resetVendors();$('aBill').focus()}else{$('bBuy').value='';$('bRate').value='';round='0';$('bBuy').focus()}calc();save()});
 $('add').addEventListener('click',()=>{if(!cur){toast('금액을 먼저 입력해 주세요');return}lists[cur.m].unshift({...cur,buys:cur.buys?cur.buys.map(v=>({...v})):undefined});hmode=cur.m;render();toast(cur.m==='A'?'내수율 내역에 추가':'청구금액 내역에 추가')});
 
 /* 계산 내역 (앱을 끄면 비워짐) */
@@ -308,7 +310,7 @@ function render(){
   else box.innerHTML=list.map((x,i)=>{const d=x.bill-x.buy;
     const sub=x.m==='A'
       ?`<span class="bu">매입 ${won(x.buy)}${x.buys&&x.buys.length>1?` (${x.buys.length}곳)`:''}</span> <span>· 차액 ${won(d)}</span>`
-      :`<span class="bu">매입 ${won(x.buy)}</span> <span>· 목표 ${pct(x.rate)}${x.round?' · '+ROUNDS[x.round][1]+' 절사':''}</span>`;
+      :`<span class="bu">매입 ${won(x.buy)}</span> <span>· 목표 ${pct(x.rate)}${x.round&&x.round!=='0'&&ROUNDS[x.round]?' · '+ROUNDS[x.round].t:''}</span>`;
     const det=x.m==='A'&&x.open?`<div class="det">${x.buys.map((v,k)=>`<div class="drow"><input data-i="${i}" data-k="${k}" value="${esc(v.name)}" maxlength="20" aria-label="업체명"><span class="am num">${won(v.amt)}</span><span class="sh num">${x.buy?(v.amt/x.buy*100).toFixed(0)+'%':''}</span></div>`).join('')}<div class="dfoot"><span class="tip">업체명을 눌러 바꿀 수 있어요</span><button type="button" class="cp1" data-i="${i}">이 건만 복사</button></div></div>`:'';
     return`<div class="it ${x.m}${x.open?' open':''}"><div class="badge ${x.m}">${x.m==='A'?'율':'청구'}</div><div class="m" ${x.m==='A'?`data-t="${i}" role="button" tabindex="0" aria-expanded="${!!x.open}"`:''}><b class="num">청구 ${won(x.bill)}${x.m==='A'?'<i class="chev"></i>':''}</b><small class="num">${sub}</small></div><div class="r num">${x.bill>0?pct(d/x.bill):'—'}</div><button class="x" data-i="${i}" aria-label="삭제">✕</button>${det}</div>`}).join('');
   const tb=list.reduce((s,x)=>s+x.bill,0),tu=list.reduce((s,x)=>s+x.buy,0);
@@ -342,7 +344,7 @@ $('items').addEventListener('click',e=>{const b=e.target.closest('.cp1');if(!b)r
 /* 설정만 기억 (탭·절사단위). 입력값과 내역은 저장하지 않음 */
 function save(){try{localStorage.setItem(KEY,JSON.stringify({mode,round}))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return;
-  if([0,1,2,3,4].includes(s.round))round=s.round;if(s.mode==='B')mode='B'}catch(e){}}
+  if(typeof s.round==='string'&&ROUNDS[s.round])round=s.round;if(s.mode==='B')mode='B'}catch(e){}}
 
 load();resetVendors();render();setMode(mode);
 const fitRO=new ResizeObserver(()=>fitAll());fitRO.observe(document.querySelector('main'));
