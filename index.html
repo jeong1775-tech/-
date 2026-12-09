@@ -113,15 +113,36 @@ button,input,select{font:inherit;letter-spacing:inherit}
 .btn:active{transform:scale(.98)}
 .btn.sub{background:var(--card);color:var(--ink)}
 [hidden]{display:none!important}
+.vcnt{margin-left:4px;color:var(--cBuy);font-weight:700}
+.vrow{display:flex;align-items:center;gap:8px}
+.vrow+.vrow{margin-top:6px}
+.vrow .vn{flex:none;width:84px;height:30px;font-size:13px;font-weight:700;color:var(--cBuy);background:light-dark(#FFF1E6,#3A2618);border:1.5px solid transparent;border-radius:8px;padding:0 8px;outline:0}
+.vrow .vn::placeholder{color:var(--cBuy);opacity:.75}
+.vrow .vn:focus{border-color:var(--cBuy);background:var(--card)}
+.vrow .amt{flex:1;min-width:0;margin-top:0}
+.multi.many .vrow .amt input{font-size:22px}
+.vx{flex:none;width:32px;height:32px;border-radius:10px;border:0;background:var(--soft);color:var(--mute);cursor:pointer;font-size:13px}
+.vfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-top:10px}
+.addv{height:34px;padding:0 12px;border-radius:17px;border:1.5px dashed light-dark(#F5B48A,#7A4A2A);background:transparent;color:var(--cBuy);font-weight:700;font-size:13px;cursor:pointer}
+.addv small{font-weight:500;opacity:.7;margin-left:4px}
+.vsum{font-size:14px;color:var(--mute);font-weight:600}.vsum b{color:var(--cBuy);font-size:16px;margin-left:4px}
+.htabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border-radius:16px;padding:5px}
+.htab{height:42px;border:0;border-radius:12px;background:transparent;color:var(--mute);font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.htab b{margin-left:4px;font-size:12px;opacity:.8}
+.htab[aria-selected=true][data-h=A]{background:var(--y);color:var(--yd)}
+.htab[aria-selected=true][data-h=B]{background:var(--p);color:#fff}
 </style>
 <main class="col">
 <div class="card">
  <div id="inA">
-  <label class="field f-bill"><div class="lab">청구가</div><div class="amt"><input id="aBill" class="num" inputmode="numeric" placeholder="(입력)"><em>원</em></div></label>
-  <label class="field f-buy"><div class="lab">매입가</div><div class="amt"><input id="aBuy" class="num" inputmode="numeric" placeholder="(입력)"><em>원</em></div></label>
+  <label class="field f-bill"><div class="lab">청구가</div><div class="amt"><input id="aBill" class="num money" inputmode="numeric" placeholder="(입력)"><em>원</em></div></label>
+  <div class="field f-buy multi" id="vField"><div class="lab">매입가<span class="vcnt" id="vCnt"></span></div>
+   <div id="vendors"></div>
+   <div class="vfoot"><button type="button" class="addv" id="addV">＋ 업체 추가 <small>Tab · Space</small></button><span class="vsum" id="vSumW" hidden>합계 <b class="num" id="vSum">0원</b></span></div>
+  </div>
  </div>
  <div id="inB" hidden>
-  <label class="field f-buy"><div class="lab">매입가</div><div class="amt"><input id="bBuy" class="num" inputmode="numeric" placeholder="(입력)"><em>원</em></div></label>
+  <label class="field f-buy"><div class="lab">매입가</div><div class="amt"><input id="bBuy" class="num money" inputmode="numeric" placeholder="(입력)"><em>원</em></div></label>
   <label class="field f-rate"><div class="lab">내수율</div><div class="amt"><input id="bRate" class="num" inputmode="decimal" placeholder="(입력)"><em>%</em></div></label>
   <div class="chips" id="ratePre" role="group" aria-label="내수율 빠른 선택"></div>
   <details class="opt" id="opt"><summary>절사단위 옵션<b id="optCur">정리 안 함</b></summary>
@@ -166,16 +187,29 @@ button,input,select{font:inherit;letter-spacing:inherit}
 .it .m small{color:var(--mute);font-size:13px;display:block;line-height:1.4}.it .m small span{white-space:nowrap}
 .it .r{font-weight:800;font-size:17px;color:var(--cRate)}
 .it .m b{color:var(--cBill)}.it .m small .bu{color:var(--cBuy);font-weight:600}
+.it.A .m{cursor:pointer}
+.it .m .chev{display:inline-block;width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin-left:6px;vertical-align:3px;transition:transform .2s}
+.it.open .m .chev{transform:rotate(-135deg);vertical-align:-1px}
+.det{grid-column:1/-1;background:var(--soft);border-radius:14px;padding:10px 12px;display:grid;gap:6px}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.drow input{height:34px;border:1.5px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);padding:0 10px;font-size:14px;font-weight:600;min-width:0;width:100%}
+.drow input:focus{border-color:var(--cBuy);outline:0}
+.drow .am{font-weight:700;color:var(--cBuy);white-space:nowrap;font-size:15px}
+.drow .sh{color:var(--mute);font-size:12px;white-space:nowrap;width:44px;text-align:right}
+.det .tip{font-size:12px;color:var(--mute)}
+.dfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:2px}
+.cp1{height:32px;padding:0 12px;border-radius:10px;border:0;background:var(--y);color:var(--yd);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
 .x{width:36px;height:36px;border-radius:12px;border:0;background:var(--soft);color:var(--mute);cursor:pointer;font-size:16px}
 .empty{padding:28px 0;text-align:center;color:var(--mute);font-size:15px}
 .copy{height:52px;border-radius:16px;border:0;background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
-.toast{z-index:40;position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#2B2D33;color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;display:flex;gap:10px;align-items:center;max-width:calc(100% - 32px)}
+.toast{z-index:40;position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#2B2D33;color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;display:flex;gap:10px;align-items:center;max-width:calc(100% - 32px);white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{border:0;background:var(--y);color:var(--yd);border-radius:999px;padding:4px 10px;font-weight:700;cursor:pointer}
 </style>
 <div class="scrim" id="scrim"></div>
 <aside class="hist" id="drawer" role="dialog" aria-modal="true" aria-label="계산 내역">
- <div class="hh"><h2>계산 내역</h2><button class="link" id="wipe">전체 삭제</button><button class="close" id="closeH" aria-label="닫기">✕</button></div>
+ <div class="hh"><h2>계산 내역</h2><button class="link" id="wipe">이 탭 삭제</button><button class="close" id="closeH" aria-label="닫기">✕</button></div>
+ <div class="htabs" role="tablist"><button class="htab" role="tab" data-h="A" id="hA">내수율 계산<b id="hAc"></b></button><button class="htab" role="tab" data-h="B" id="hB">청구금액 계산<b id="hBc"></b></button></div>
  <div class="sum"><div class="k">합계 내수율</div><div class="v num" id="sR" style="color:#8FB2FF">—</div><div class="s num"><span id="sB">청구 0원</span><span id="sU">매입 0원</span><span id="sD">차액 0원</span></div></div>
  <div class="items" id="items"></div>
  <button class="copy" id="copy">엑셀에 붙여넣기용 복사</button>
@@ -190,26 +224,54 @@ const parse=v=>{const n=parseFloat(String(v).replace(/[^\d.\-]/g,''));return isF
 const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 const pct=n=>(n*100).toFixed(2)+'%';
 const ROUNDS=[[0,'그대로'],[1,'10원'],[2,'100원'],[3,'1,000원'],[4,'만원']];
-let mode='A',round=0,cur=null,list=[],undo=null;
-const KEY='naesu-calc-v2';
+let mode='A',round=0,cur=null,hmode='A',undo=null;
+const lists={A:[],B:[]};
+const KEY='naesu-calc-v3';
+try{localStorage.removeItem('naesu-calc-v2');localStorage.removeItem('naesu-calc-v1')}catch(e){}
 
-function money(el){el.addEventListener('input',()=>{const raw=el.value.replace(/[^\d]/g,'');const pos=el.value.length-el.selectionStart;el.value=raw?Number(raw).toLocaleString('ko-KR'):'';const p=Math.max(0,el.value.length-pos);el.setSelectionRange(p,p)})}
-['aBill','aBuy','bBuy'].forEach(i=>money($(i)));
+/* 숫자 칸 자동 콤마 */
+document.addEventListener('input',e=>{const el=e.target;if(!el.classList||!el.classList.contains('money'))return;
+  const raw=el.value.replace(/[^\d]/g,'');const pos=el.value.length-el.selectionStart;el.value=raw?Number(raw).toLocaleString('ko-KR'):'';const p=Math.max(0,el.value.length-pos);el.setSelectionRange(p,p)},true);
+
+/* 업체별 매입가 */
+const vbox=$('vendors');
+function vInputs(){return [...vbox.querySelectorAll('.vbuy')]}
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function vRelabel(){const rows=[...vbox.children],n=rows.length;
+  rows.forEach((row,i)=>{row.querySelector('.vn').placeholder='업체 '+(i+1);row.querySelector('.vn').hidden=n<2;row.querySelector('.vx').hidden=n<2;row.querySelector('input').setAttribute('aria-label',n<2?'매입가':'업체 '+(i+1)+' 매입가')});
+  $('vField').classList.toggle('many',n>1);$('vCnt').textContent=n>1?n+'곳':'';$('vSumW').hidden=n<2}
+function addVendor(focus){const row=document.createElement('div');row.className='vrow';
+  row.innerHTML='<input class="vn" maxlength="20" aria-label="업체명" autocomplete="off"><div class="amt"><input class="num money vbuy" inputmode="numeric" placeholder="(입력)" autocomplete="off"><em>원</em></div><button type="button" class="vx" aria-label="이 업체 삭제">✕</button>';
+  vbox.append(row);vRelabel();if(focus)row.querySelector('.vbuy').focus();fitAll();return row}
+function removeVendor(row,focusPrev){if(vbox.children.length<2)return;const prev=row.previousElementSibling||row.nextElementSibling;row.remove();vRelabel();calc();if(focusPrev&&prev)prev.querySelector('.vbuy').focus()}
+function resetVendors(){vbox.innerHTML='';addVendor(false)}
+vbox.addEventListener('click',e=>{const b=e.target.closest('.vx');if(b)removeVendor(b.closest('.vrow'),true)});
+$('addV').addEventListener('click',()=>addVendor(true));
+vbox.addEventListener('keydown',e=>{const el=e.target;if(!el.classList.contains('vbuy')||e.isComposing)return;
+  const ins=vInputs(),last=ins[ins.length-1]===el;
+  if(e.key===' '){e.preventDefault();if(el.value)addVendor(true);return}
+  if(e.key==='Tab'&&!e.shiftKey&&last&&el.value){e.preventDefault();addVendor(true);return}
+  if(e.key==='Backspace'&&!el.value&&ins.length>1){e.preventDefault();removeVendor(el.closest('.vrow'),true)}});
 
 $('ratePre').innerHTML=[10,15,20,25,30].map(v=>`<button type="button" class="chip" data-v="${v}">${v}%</button>`).join('');
 $('roundSeg').innerHTML=ROUNDS.map(([d,t])=>`<button type="button" class="chip" data-d="${d}">${d?t+' 미만 버림':'정리 안 함'}</button>`).join('');
 
 function ring(r){const c=213.6,v=Math.max(0,Math.min(1,r||0));$('ringFg').style.strokeDashoffset=c*(1-v)}
 function fit(el,max,min){if(!el)return;el.style.fontSize=max+'px';let z=max;while(el.scrollWidth>el.clientWidth+1&&z>min){z-=1;el.style.fontSize=z+'px'}}
-function fitAll(){fit($('rV'),48,18);const rz=parseFloat($('rV').style.fontSize)||48;fit($('l1'),Math.min(32,Math.round(rz*.7)),14);['aBill','aBuy','bBuy','bRate'].forEach(i=>{const e=$(i);if(e.offsetParent)fit(e,30,16)})}
+function fitAll(){fit($('rV'),48,18);const rz=parseFloat($('rV').style.fontSize)||48;fit($('l1'),Math.min(32,Math.round(rz*.7)),14);
+  ['aBill','bBuy','bRate'].forEach(i=>{const e=$(i);if(e.offsetParent)fit(e,30,16)});
+  const many=vbox.children.length>1;vInputs().forEach(e=>{if(e.offsetParent)fit(e,many?22:30,14)})}
 function show(k,v,l1,l2,note,bad){requestAnimationFrame(fitAll);$('res').classList.toggle('rate',mode==='A');$('res').classList.toggle('bill',mode==='B');$('rK').textContent=k;$('rV').textContent=v;$('l1').textContent=l1;$('l2').textContent=l2||'';$('note').textContent=note||'';$('res').classList.toggle('bad',!!bad)}
 
 function calc(){
   if(mode==='A'){
-    const bill=parse($('aBill').value),buy=parse($('aBuy').value);
-    if(!(bill>0)||isNaN(buy)){cur=null;ring(0);return show('내수율','—','—')}
-    const d=bill-buy,r=d/bill;cur={m:'A',bill,buy};ring(r);
-    show('내수율',pct(r),won(d),'',d<0?'매입가가 청구가보다 높아요. 역마진이에요.':'',d<0);
+    const bill=parse($('aBill').value);
+    const buys=[...vbox.children].map((row,i)=>({name:row.querySelector('.vn').value.trim(),amt:parse(row.querySelector('.vbuy').value),i})).filter(v=>!isNaN(v.amt)).map(v=>({name:v.name||('업체 '+(v.i+1)),amt:v.amt}));
+    const buy=buys.reduce((a,b)=>a+b.amt,0);
+    $('vSum').textContent=won(buy);
+    if(!(bill>0)||!buys.length){cur=null;ring(0);return show('내수율','—','—')}
+    const d=bill-buy,r=d/bill;cur={m:'A',bill,buy,buys};ring(r);
+    show('내수율',pct(r),won(d),buys.length>1?`매입 ${buys.length}곳 합계 ${won(buy)}`:'',d<0?'매입가가 청구가보다 높아요. 역마진이에요.':'',d<0);
   }else{
     const buy=parse($('bBuy').value),r=parse($('bRate').value)/100;
     document.querySelectorAll('#ratePre .chip').forEach(c=>c.setAttribute('aria-pressed',String(Math.abs(c.dataset.v/100-r)<1e-9)));
@@ -218,8 +280,8 @@ function calc(){
     if(isNaN(buy)||isNaN(r)){cur=null;ring(0);return show('청구가','—','—')}
     if(r>=1){cur=null;ring(0);return show('청구가','계산 불가','—','','내수율은 100% 미만이어야 해요.',true)}
     const raw=buy/(1-r),u=10**round,bill=round?Math.floor(raw/u+1e-9)*u:raw,d=bill-buy,real=bill>0?d/bill:0;
-    cur={m:'B',bill:Math.round(bill),buy};ring(real);
-    const note=round&&Math.abs(real-r)>1e-6?`단위 정리로 내수율이 ${pct(r)} → ${pct(real)}로 바뀌었어요. 정리 전 청구가 ${won(raw)}`:'';
+    cur={m:'B',bill:Math.round(bill),buy,rate:r,round};ring(real);
+    const note=round&&Math.abs(real-r)>1e-6?`절사로 내수율이 ${pct(r)} → ${pct(real)}로 바뀌었어요. 절사 전 청구가 ${won(raw)}`:'';
     show('청구가',won(bill),won(d),bill>0?'실제 내수율 '+pct(real):'',note);
   }
 }
@@ -228,53 +290,67 @@ function setMode(m){mode=m;document.body.classList.toggle('mB',m==='B');
   $('inA').hidden=m!=='A';$('inB').hidden=m!=='B';calc();save()}
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setMode(t.dataset.m)));
 
-$('ratePre').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){$('bRate').value=c.dataset.v;calc();save()}});
+$('ratePre').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){$('bRate').value=c.dataset.v;calc();fitAll()}});
 $('roundSeg').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){round=+c.dataset.d;calc();save()}});
-document.querySelector('main').addEventListener('input',()=>{calc();save();fitAll()});
+document.querySelector('main').addEventListener('input',()=>{calc();fitAll()});
 document.querySelector('main').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.isComposing){e.preventDefault();$('add').click()}});
 
-$('clr').addEventListener('click',()=>{if(mode==='A'){$('aBill').value=$('aBuy').value='';$('aBill').focus()}else{$('bBuy').value='';$('bRate').value='';round=0;$('bBuy').focus()}calc();save()});
-$('add').addEventListener('click',()=>{if(!cur){toast('금액을 먼저 입력해 주세요');return}list.unshift({...cur});render();save();toast('계산 내역에 추가했어요')});
+$('clr').addEventListener('click',()=>{if(mode==='A'){$('aBill').value='';resetVendors();$('aBill').focus()}else{$('bBuy').value='';$('bRate').value='';round=0;$('bBuy').focus()}calc();save()});
+$('add').addEventListener('click',()=>{if(!cur){toast('금액을 먼저 입력해 주세요');return}lists[cur.m].unshift({...cur,buys:cur.buys?cur.buys.map(v=>({...v})):undefined});hmode=cur.m;render();toast(cur.m==='A'?'내수율 내역에 추가':'청구금액 내역에 추가')});
 
+/* 계산 내역 (앱을 끄면 비워짐) */
 function render(){
-  const box=$('items');
-  if(!list.length){box.innerHTML='<div class="empty">금액 입력 후 계산하기(Enter)를 누르면<br>여기에 모여요</div>'}
-  else box.innerHTML=list.map((x,i)=>{const d=x.bill-x.buy;return`<div class="it"><div class="badge ${x.m}">${x.m==='A'?'율':'청구'}</div><div class="m"><b class="num">청구 ${won(x.bill)}</b><small class="num"><span class="bu">매입 ${won(x.buy)}</span> <span>· 차액 ${won(d)}</span></small></div><div class="r num">${x.bill>0?pct(d/x.bill):'—'}</div><button class="x" data-i="${i}" aria-label="삭제">✕</button></div>`}).join('');
+  const list=lists[hmode],box=$('items');
+  $('hA').setAttribute('aria-selected',String(hmode==='A'));$('hB').setAttribute('aria-selected',String(hmode==='B'));
+  $('hAc').textContent=lists.A.length||'';$('hBc').textContent=lists.B.length||'';
+  const n=lists.A.length+lists.B.length;$('cnt').textContent=n?String(n):'';
+  if(!list.length)box.innerHTML=`<div class="empty">${hmode==='A'?'내수율':'청구금액'} 계산 내역이 없어요<br>계산하기(Enter)를 누르면 여기에 모여요</div>`;
+  else box.innerHTML=list.map((x,i)=>{const d=x.bill-x.buy;
+    const sub=x.m==='A'
+      ?`<span class="bu">매입 ${won(x.buy)}${x.buys&&x.buys.length>1?` (${x.buys.length}곳)`:''}</span> <span>· 차액 ${won(d)}</span>`
+      :`<span class="bu">매입 ${won(x.buy)}</span> <span>· 목표 ${pct(x.rate)}${x.round?' · '+ROUNDS[x.round][1]+' 절사':''}</span>`;
+    const det=x.m==='A'&&x.open?`<div class="det">${x.buys.map((v,k)=>`<div class="drow"><input data-i="${i}" data-k="${k}" value="${esc(v.name)}" maxlength="20" aria-label="업체명"><span class="am num">${won(v.amt)}</span><span class="sh num">${x.buy?(v.amt/x.buy*100).toFixed(0)+'%':''}</span></div>`).join('')}<div class="dfoot"><span class="tip">업체명을 눌러 바꿀 수 있어요</span><button type="button" class="cp1" data-i="${i}">이 건만 복사</button></div></div>`:'';
+    return`<div class="it ${x.m}${x.open?' open':''}"><div class="badge ${x.m}">${x.m==='A'?'율':'청구'}</div><div class="m" ${x.m==='A'?`data-t="${i}" role="button" tabindex="0" aria-expanded="${!!x.open}"`:''}><b class="num">청구 ${won(x.bill)}${x.m==='A'?'<i class="chev"></i>':''}</b><small class="num">${sub}</small></div><div class="r num">${x.bill>0?pct(d/x.bill):'—'}</div><button class="x" data-i="${i}" aria-label="삭제">✕</button>${det}</div>`}).join('');
   const tb=list.reduce((s,x)=>s+x.bill,0),tu=list.reduce((s,x)=>s+x.buy,0);
-  $('cnt').textContent=list.length?String(list.length):'';
   $('sR').textContent=tb>0?pct((tb-tu)/tb):'—';
   $('sB').textContent='청구 '+won(tb);$('sU').textContent='매입 '+won(tu);$('sD').textContent='차액 '+won(tb-tu);
 }
-$('items').addEventListener('click',e=>{const b=e.target.closest('.x');if(b){list.splice(+b.dataset.i,1);render();save()}});
-$('wipe').addEventListener('click',()=>{if(!list.length)return;undo=list;list=[];render();save();toast('전체 삭제했어요','되돌리기')});
+document.querySelectorAll('.htab').forEach(t=>t.addEventListener('click',()=>{hmode=t.dataset.h;render()}));
+$('items').addEventListener('click',e=>{const b=e.target.closest('.x');if(b){lists[hmode].splice(+b.dataset.i,1);render();return}
+  const t=e.target.closest('[data-t]');if(t){const x=lists[hmode][+t.dataset.t];x.open=!x.open;render();const q=$('items').querySelector(`[data-t="${t.dataset.t}"]`);if(q)q.focus()}});
+$('items').addEventListener('keydown',e=>{const t=e.target.closest('[data-t]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.click()}});
+$('items').addEventListener('input',e=>{const el=e.target;if(el.dataset.k==null)return;const x=lists[hmode][+el.dataset.i];if(x&&x.buys[+el.dataset.k])x.buys[+el.dataset.k].name=el.value.trim()||('업체 '+(+el.dataset.k+1))});
+$('wipe').addEventListener('click',()=>{if(!lists[hmode].length)return;undo={m:hmode,l:lists[hmode]};lists[hmode]=[];render();toast('삭제했어요','되돌리기')});
 
-function openH(o){$('drawer').classList.toggle('open',o);$('scrim').classList.toggle('open',o);$('histBtn').setAttribute('aria-expanded',String(o));if(o)$('closeH').focus();else $('histBtn').focus()}
+function openH(o){if(o){hmode=mode;render()}$('drawer').classList.toggle('open',o);$('scrim').classList.toggle('open',o);$('histBtn').setAttribute('aria-expanded',String(o));if(o)$('closeH').focus();else $('histBtn').focus()}
 $('histBtn').addEventListener('click',()=>openH(true));
 $('closeH').addEventListener('click',()=>openH(false));
 $('scrim').addEventListener('click',()=>openH(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('open'))openH(false)});
 let tt;
-function toast(msg,action){const t=$('toast');t.textContent=msg;if(action){const b=document.createElement('button');b.textContent=action;b.onclick=()=>{if(undo){list=undo;undo=null;render();save();toast('복구했어요')}};t.append(b)}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),action?6000:2000)}
+function toast(msg,action){const t=$('toast');t.textContent=msg;if(action){const b=document.createElement('button');b.textContent=action;b.onclick=()=>{if(undo){lists[undo.m]=undo.l;hmode=undo.m;undo=null;render();toast('복구했어요')}};t.append(b)}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),action?6000:2000)}
 
-$('copy').addEventListener('click',async()=>{
-  if(!list.length){toast('복사할 내역이 없어요');return}
-  const rows=[['구분','청구가','매입가','차액','내수율'],...list.map(x=>[x.m==='A'?'내수율 계산':'청구금액 계산',Math.round(x.bill),Math.round(x.buy),Math.round(x.bill-x.buy),x.bill>0?((x.bill-x.buy)/x.bill*100).toFixed(2)+'%':''])];
-  try{await navigator.clipboard.writeText(rows.map(r=>r.join('\t')).join('\n'));toast('복사했어요. 엑셀에 Ctrl+V 하세요')}catch(e){toast('복사가 막혔어요')}
-});
+function block(x){const R=v=>Math.round(v);
+  if(x.m==='A')return [['청구금액',R(x.bill)],['매입금액',R(x.buy)],...(x.buys||[]).map(v=>[v.name,R(v.amt)])];
+  return [['청구금액',R(x.bill)],['매입금액',R(x.buy)],['내수율',(x.bill>0?((x.bill-x.buy)/x.bill*100).toFixed(2):'0')+'%']]}
+const tsv=rows=>rows.map(r=>r.join('\t')).join('\n');
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'복사했어요. 엑셀에 Ctrl+V 하세요')}catch(e){toast('복사가 막혔어요')}}
+$('copy').addEventListener('click',()=>{const list=lists[hmode];if(!list.length){toast('복사할 내역이 없어요');return}
+  copyText(list.map(x=>tsv(block(x))).join('\n\n'))});
+$('items').addEventListener('click',e=>{const b=e.target.closest('.cp1');if(!b)return;const x=lists[hmode][+b.dataset.i];if(x)copyText(tsv(block(x)),'이 건을 복사했어요')});
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify({mode,round,list,a:[$('aBill').value,$('aBuy').value],b:[$('bBuy').value,$('bRate').value]}))}catch(e){}}
+/* 설정만 기억 (탭·절사단위). 입력값과 내역은 저장하지 않음 */
+function save(){try{localStorage.setItem(KEY,JSON.stringify({mode,round}))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return;
-  if(Array.isArray(s.list))list=s.list.filter(x=>x&&isFinite(x.bill)&&isFinite(x.buy)&&(x.m==='A'||x.m==='B'));
-  if([0,1,2,3,4].includes(s.round))round=s.round;
-  if(s.mode==='B')mode='B'}catch(e){}}
+  if([0,1,2,3,4].includes(s.round))round=s.round;if(s.mode==='B')mode='B'}catch(e){}}
 
-load();render();setMode(mode);
+load();resetVendors();render();setMode(mode);
 const fitRO=new ResizeObserver(()=>fitAll());fitRO.observe(document.querySelector('main'));
 
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 let deferred=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const b=$('inst');b.hidden=false;b.textContent='PC에 설치';
-  b.onclick=async()=>{if(!deferred)return;deferred.prompt();const c=await deferred.userChoice.catch(()=>null);deferred=null;b.hidden=true;if(c&&c.outcome==='accepted')toast('설치했어요. 바탕화면·시작 메뉴에서 열 수 있어요')}});
+  b.onclick=async()=>{if(!deferred)return;deferred.prompt();const c=await deferred.userChoice.catch(()=>null);deferred=null;b.hidden=true;if(c&&c.outcome==='accepted')toast('설치했어요')}});
 window.addEventListener('appinstalled',()=>{$('inst').hidden=true});
 }
 </script>
